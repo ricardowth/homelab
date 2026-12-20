@@ -16,6 +16,7 @@ a partir do GitHub, HTTPS pela tailnet (Tailscale) e backups para o Google Drive
 |---|---|---|
 | financas | ricardowth/personal-finance | `https://financas.<tailnet>.ts.net` |
 | purrfolio | ricardowth/purrfolio | `https://purrfolio.<tailnet>.ts.net` |
+| fit-center | ricardowth/fit-center | `https://fit-center.<tailnet>.ts.net` |
 
 ## Como funciona o deploy
 

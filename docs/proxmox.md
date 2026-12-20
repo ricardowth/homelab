@@ -165,3 +165,15 @@ Os mesmos passos com `purrfolio` no lugar de `financas` (container 102, porta 51
 
   No Drive os nomes e o conteúdo aparecem cifrados. Para recuperar: `rclone copy purrfolio-cifrado: /destino`
   num sítio com o mesmo `rclone.conf` (ou a mesma password). **Sem a password não há forma de ler o backup.**
+
+## Fit Center (diferenças)
+
+Container 103, porta 5180, [apps/fit-center.conf](../apps/fit-center.conf). Como o Purrfolio, não tem login
+e ouve só em `127.0.0.1`.
+
+- **Passar os dados:** copiar a pasta `data/` do PC **sem** o `daash-auth.json`, com o serviço parado, e fazer
+  `chown -R fit-center:fit-center`. Depois, autorizar o Daash outra vez na app, em Treinador → Ligar o Daash.
+  A mesma autorização em duas apps estraga-se.
+- **Backups:** a app guarda as cópias diárias em `data/backups`, sem as cifrar. Vão pelo remote crypt
+  `fit-center-cifrado`, criado como no Purrfolio, e precisam do `BACKUP_PASSWORD` no `.env`.
+- **Treinador automático:** precisa do Claude Code no container (`claude setup-token`) e de `TREINADOR=true` no `.env`.
