@@ -175,5 +175,8 @@ e ouve só em `127.0.0.1`.
   `chown -R fit-center:fit-center`. Depois, autorizar o Daash outra vez na app, em Treinador → Ligar o Daash.
   A mesma autorização em duas apps estraga-se.
 - **Backups:** a app guarda as cópias diárias em `data/backups`, sem as cifrar. Vão pelo remote crypt
-  `fit-center-cifrado`, criado como no Purrfolio, e precisam do `BACKUP_PASSWORD` no `.env`.
+  `fit-center-cifrado` (em `gdrive:homelab-backups/fit-center`), com o `rclone.conf` copiado do container 102
+  e sem o remote do Purrfolio. A password define-se no Proxmox com `fit-center-backup`: pede-a duas vezes sem a
+  mostrar, guarda-a no `.env`, cria o remote cifrado e faz a primeira cópia. O container entra no backup diário
+  do Proxmox (03:00, últimas 3).
 - **Treinador automático:** precisa do Claude Code no container (`claude setup-token`) e de `TREINADOR=true` no `.env`.
