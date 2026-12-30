@@ -185,8 +185,6 @@ e ouve só em `127.0.0.1`.
 
 Container 104, porta 5190, [apps/atlas.conf](../apps/atlas.conf). Como o Purrfolio, não tem login e ouve só em `127.0.0.1`.
 
-- **Memória:** para lhe dar espaço, a VM 201 (`gha-runner-vm`) passou de 4096 para 3072 MB. Para repor:
-  `qm set 201 --memory 4096` e reiniciar a VM.
 - **Passar os dados:** copiar a pasta `data/` do PC com o serviço parado e fazer `chown -R atlas:atlas`.
 - **Backups:** como no Fit Center, pelo remote crypt `atlas-cifrado`. A password define-se no Proxmox com `atlas-backup`.
 - **Verificar voos com o Claude:** correr `claude setup-token` no PC e depois, no Proxmox, `atlas-claude`: pede o token sem o
