@@ -121,6 +121,20 @@ O rclone só copia (nunca apaga do Drive).
 *Datacenter → Backup → Add*: o container `financas`, diário, modo *Snapshot*, guardar os últimos 7.
 Se o container se estragar, restaura-se daí em minutos.
 
+## 8. Avisos no telemóvel (deploy ou backup falhado)
+
+O aviso sai pelo Home Assistant (automação *Servidor — avisos*). O id do webhook é um segredo: fica no `secrets.yaml`
+do Home Assistant (`homelab_webhook`) e em cada container, e nunca no Git. Em cada container, como root:
+
+```bash
+mkdir -p /etc/homelab
+read -rsp "Endereço do webhook: " u && printf '%s\n' "$u" > /etc/homelab/aviso.url; echo   # http://<ip do HA>:8123/api/webhook/<id>
+chmod 600 /etc/homelab/aviso.url
+/opt/homelab/scripts/avisar.sh teste "Teste" "Os avisos do servidor funcionam"
+```
+
+Sem esse ficheiro não há avisos e o resto funciona na mesma. Se o container estiver parado, também não sai nenhum.
+
 ## Dia a dia
 
 | Para… | Comando (no container) |

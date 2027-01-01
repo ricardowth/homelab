@@ -18,14 +18,23 @@ MANTER=3
 export GIT_SSH_COMMAND="ssh -i $SHARED/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
 
 log() { echo "[$APP] $*"; }
+avisar() { "$(dirname "$(readlink -f "$0")")/avisar.sh" "$APP" "$1" "$2"; }
 como_app() { runuser -u "$APP" -- env GIT_SSH_COMMAND="$GIT_SSH_COMMAND" HOME="$BASE" bash -c "$1"; }
 
 # Um deploy de cada vez
 exec 9>"$BASE/.deploy.lock"
 flock -n 9 || { log "já há um deploy a correr"; exit 0; }
 
-remoto=$(como_app "git ls-remote '$REPO' 'refs/heads/$BRANCH'" | cut -f1)
-[[ -n $remoto ]] || { log "não consegui ler $BRANCH em $REPO"; exit 1; }
+remoto=$(como_app "git ls-remote '$REPO' 'refs/heads/$BRANCH'" | cut -f1) || remoto=
+if [[ -z $remoto ]]; then
+  log "não consegui ler $BRANCH em $REPO"
+  # Uma falha de rede passa sozinha: só avisa à 12.ª seguida (cerca de uma hora), e uma vez
+  n=$(( $(cat "$BASE/.sem-github" 2>/dev/null || echo 0) + 1 ))
+  echo "$n" > "$BASE/.sem-github"
+  [[ $n -ne 12 ]] || avisar "Sem acesso ao GitHub: $APP" "Há cerca de uma hora que não consigo procurar versões novas. A app continua a correr."
+  exit 1
+fi
+rm -f "$BASE/.sem-github"
 atual=$(basename "$(readlink -f "$BASE/current" 2>/dev/null || echo nenhuma)")
 
 if [[ $remoto == "$atual" && $FORCAR != --forcar ]]; then exit 0; fi
@@ -41,6 +50,7 @@ falhou() {
   log "FALHOU: $1 — continua a correr ${atual:0:7}"
   echo "$remoto" > "$BASE/.falhou"
   rm -rf "$tmp"
+  avisar "Deploy falhou: $APP" "A versão ${remoto:0:7} não foi publicada ($1). Ver: journalctl -u $APP-deploy"
   exit 1
 }
 

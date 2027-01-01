@@ -101,7 +101,7 @@ ConditionPathExists=/root/.config/rclone/rclone.conf
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/rclone copy $BACKUP_DIR $RCLONE_DEST
+ExecStart=$HOMELAB/scripts/backup.sh $CONF
 EOF
 
 cat > "/etc/systemd/system/$APP-backup.timer" <<EOF
