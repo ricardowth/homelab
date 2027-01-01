@@ -29,7 +29,10 @@ remoto=$(como_app "git ls-remote '$REPO' 'refs/heads/$BRANCH'" | cut -f1) || rem
 if [[ -z $remoto ]]; then
   log "não consegui ler $BRANCH em $REPO"
   # Uma falha de rede passa sozinha: só avisa à 12.ª seguida (cerca de uma hora), e uma vez
-  n=$(( $(cat "$BASE/.sem-github" 2>/dev/null || echo 0) + 1 ))
+  # $BASE é do utilizador da app e isto corre como root: só se aceitam algarismos
+  n=$(cat "$BASE/.sem-github" 2>/dev/null || true)
+  [[ $n =~ ^[0-9]{1,6}$ ]] || n=0
+  n=$((10#$n + 1))
   echo "$n" > "$BASE/.sem-github"
   [[ $n -ne 12 ]] || avisar "Sem acesso ao GitHub: $APP" "Há cerca de uma hora que não consigo procurar versões novas. A app continua a correr."
   exit 1
@@ -48,8 +51,9 @@ rm -rf "$tmp"
 
 falhou() {
   log "FALHOU: $1 — continua a correr ${atual:0:7}"
-  echo "$remoto" > "$BASE/.falhou"
-  rm -rf "$tmp"
+  # Primeiro liberta espaço: com o disco cheio, o aviso tem de sair na mesma
+  rm -rf "$tmp" || true
+  echo "$remoto" > "$BASE/.falhou" || true
   avisar "Deploy falhou: $APP" "A versão ${remoto:0:7} não foi publicada ($1). Ver: journalctl -u $APP-deploy"
   exit 1
 }

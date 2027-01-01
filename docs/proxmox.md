@@ -124,15 +124,18 @@ Se o container se estragar, restaura-se daí em minutos.
 ## 8. Avisos no telemóvel (deploy ou backup falhado)
 
 O aviso sai pelo Home Assistant (automação *Servidor — avisos*). O id do webhook é um segredo: fica no `secrets.yaml`
-do Home Assistant (`homelab_webhook`) e em cada container, e nunca no Git. Em cada container, como root:
+do Home Assistant (`homelab_webhook`) e em cada container, e nunca no Git. Em cada container, como root (o `install.sh`
+é preciso num container que já existia, para o backup passar a avisar):
 
 ```bash
+git -C /opt/homelab pull && /opt/homelab/scripts/install.sh /opt/homelab/apps/financas.conf
 mkdir -p /etc/homelab
 read -rsp "Endereço do webhook: " u && printf '%s\n' "$u" > /etc/homelab/aviso.url; echo   # http://<ip do HA>:8123/api/webhook/<id>
 chmod 600 /etc/homelab/aviso.url
 /opt/homelab/scripts/avisar.sh teste "Teste" "Os avisos do servidor funcionam"
 ```
 
+O teste só conta se a notificação chegar ao telemóvel: o Home Assistant responde bem mesmo a um id errado.
 Sem esse ficheiro não há avisos e o resto funciona na mesma. Se o container estiver parado, também não sai nenhum.
 
 ## Dia a dia
